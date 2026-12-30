@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.dll binary
+# Preserve distributed dependencies and notices byte for byte.
+/vendor/* -text
+/vendor/*.dll binary

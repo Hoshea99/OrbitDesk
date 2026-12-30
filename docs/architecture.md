@@ -18,9 +18,11 @@ Use Windows 11 with the built-in .NET Framework 4.8 compiler and the WebView2 ru
 .\build.ps1
 ```
 
-The default output is `OrbitDesktop.exe`. It starts with its desktop widgets visible and the manager in the tray. Use `--manage` for the visible manager on the first launch. The script invokes `Framework64\v4.0.30319\csc.exe` in C# 5 mode. It embeds the user interface, local assets, WebView2 SDK libraries and licenses. The operating system provides the WebView2 browser runtime. Use `make-icon.ps1` only when regenerating the included icon.
+The default output is `artifacts\bin\OrbitDesktop.exe`. It starts with its desktop widgets visible and the manager in the tray. Use `--manage` for the visible manager on the first launch. The script invokes `Framework64\v4.0.30319\csc.exe` in C# 5 mode. It embeds the user interface, local assets, WebView2 SDK libraries and licenses. The operating system provides the WebView2 browser runtime. Use `scripts\make-icon.ps1` only when regenerating the included icon.
 
 ## Source layout
+
+Paths below refer to the repository root. Native code lives under src/App, src/Groups, src/Tools, src/Wallpaper and src/Widgets. The build resolves embedded UI assets by file name, so resource names must be unique.
 
 - `Host.cs` contains the WinForms shell, WebView2 local resource handler and message bridge, tray, data persistence, settings, and single-instance activation.
 - `DesktopPanels.cs` owns the desktop windows, persistence of their geometry and visibility, Z order, and input bridge. A fresh workspace without a group configuration starts with visible `.lnk` files from the user and public desktops in the default group.
@@ -32,8 +34,8 @@ The default output is `OrbitDesktop.exe`. It starts with its desktop widgets vis
 - `DesktopView.cs` queries Windows Explorer's desktop shell view. It enumerates items through `IFolderView` and resolves filesystem paths from their item IDs.
 - `DesktopIconFilter.cs` matches paths in visible groups to Explorer desktop items and clips their rectangles from the desktop list window region.
 - `SelectionTint.cs` listens for mouse capture on the desktop list thread. During a translucent drag selection, it completes the missing fill and outline using two non-activating, click-through surfaces clipped to the holes in the list region. The surfaces disappear on mouse release, capture loss or mask removal.
-- `ui` contains the front end. The bundled Lucide UMD distribution is 0.544.0.
-- `vendor` contains the Microsoft.Web.WebView2 NuGet 1.0.3537.50 net462 binaries and x64 loader, with third-party notices. See the Settings page for bundled notices.
+- `src/ui` contains the front end. The bundled Lucide UMD distribution is 0.544.0.
+- `vendor` contains Lucide and the Microsoft.Web.WebView2 NuGet 1.0.3537.50 net462 binaries and x64 loader, with third-party notices. See the Settings page for bundled notices.
 
 ## Desktop utilities
 
@@ -59,18 +61,15 @@ Dragging a grouped icon onto blank desktop space removes it from the group and r
 
 **Check selections before bulk operations.** The filter affects only the visible region of Explorer's desktop list. Explorer still holds all the items, so Ctrl+A on the desktop can include filtered icons. Hide the groups and verify the selected items before deleting, cutting or moving files in bulk.
 
-## Local UI integration test
+## Automated checks
 
-```powershell
-.\build.ps1 -TestBuild -OutFile "$PWD\OrbitDesk.Tests.exe"
-.\OrbitDesk.Tests.exe
-```
+Run `.\scripts\test.ps1` from the repository root in an interactive Windows desktop session. Use `-Suite Integration` for the WebView2 and native widget checks or `-Suite Components` for file groups, clipboard and screenshots. The release compiler excludes the entire tests directory. Test builds place the isolated workspace in `qa-desktop` next to the test binary. The script creates a fresh run folder under `artifacts/tests`. Its logs and control renders stay out of Git.
 
-The test uses an isolated `qa-desktop` directory next to the test executable. It exercises the native widget message bridge with the manager hidden, temporarily displays test panels and sample file references, checks persistence and layout, records control renders and a log, then exits. It never applies a wallpaper. The sample references alone do not verify filtering on a live Explorer desktop. Keep the test data separate from real data. Release builds exclude the test code.
+`tests/Integration/MaskTests.cs` simulates screen changes on a hidden window. It never changes the physical monitor arrangement. The live Explorer layout still merits a manual check when changing desktop integration.
 
 ## Artwork
 
-The built-in imagegen tool generated `ui/aurora.png` for this app. OrbitDesk includes it in the executable and extracts it as `Builtin\极光海岸.png` inside the data folder. The ten 32∶9 JPG files in `Wallpack` are embedded at build time. At launch OrbitDesk installs them under `Builtin\Dual4K` in the library. The manager and the wallpaper widget both default to Span for these panoramas. The preview guide is an overlay only. See [双屏壁纸-创作提示词.md](双屏壁纸-创作提示词.md) for source dimensions, processing and prompts. The isolated test checks all ten images, five style filters, preview mode and the divider control.
+The built-in imagegen tool generated `assets/aurora.png` for this app. OrbitDesk includes it in the executable and extracts it as `Builtin\极光海岸.png` inside the data folder. The ten 32∶9 JPG files in `assets/Wallpack` are embedded at build time. At launch OrbitDesk installs them under `Builtin\Dual4K` in the library. The manager and the wallpaper widget both default to Span for these panoramas. The preview guide is an overlay only. See [双屏壁纸-创作提示词.md](双屏壁纸-创作提示词.md) for source dimensions, processing and prompts. The isolated test checks all ten images, five style filters, preview mode and the divider control.
 
 Additional wallpaper images are read from Windows on the target machine.
 
@@ -78,6 +77,5 @@ Additional wallpaper images are read from Windows on the target machine.
 
 Use case: stylized-concept
 Asset type: a beautiful high fidelity full bleed 16:9 4K desktop wallpaper, will also be cropped to a wide horizontal strip in the middle.
-Primary request: "Aurora Coast", a cinematic quiet panoramic at blue hour of a distant luminous white lighthouse with a glowing amber light and a tiny keeper's house on a dark rocky promontory surrounded by a calm midnight blue ocean. The coastal headland ENTERS FROM THE RIGHT and the lighthouse is at x=72%, y=45%, a strong clean recognizable focal silhouette. Behind, layer upon layer of majestic jagged alpine islands fading into dusk haze across the water. Delicate mint-green aurora borealis arcs diagonally across a rich navy and deep turquoise starry sky. A fine golden peach glow along the far horizon. Sparse dark evergreen pines near the right cliff. Silvery rippled highlights on the still water with thin ivory breakers. The entire left third is much darker quiet open water and shadowy misty ridges. 
+Primary request: "Aurora Coast", a cinematic quiet panoramic at blue hour of a distant luminous white lighthouse with a glowing amber light and a tiny keeper's house on a dark rocky promontory surrounded by a calm midnight blue ocean. The coastal headland ENTERS FROM THE RIGHT and the lighthouse is at x=72%, y=45%, a strong clean recognizable focal silhouette. Behind, layer upon layer of majestic jagged alpine islands fading into dusk haze across the water. Delicate mint-green aurora borealis arcs diagonally across a rich navy and deep turquoise starry sky. A fine golden peach glow along the far horizon. Sparse dark evergreen pines near the right cliff. Silvery rippled highlights on the still water with thin ivory breakers. The entire left third is much darker quiet open water and shadowy misty ridges.
 Style: high-end digital landscape illustration, finely crafted painterly environment art, slightly stylized angular shapes, graphic clarity, atmospheric perspective, refined grain, mysterious and tranquil. Deep ink and petrol shadows, gorgeous cool teal light, subtle warm amber contrast. Make this gorgeous even when viewed as a thin horizontal website banner with just the central 42 percent of the vertical frame. Sky and sea horizon at 56% of the frame height. Seamless edge to edge artwork, no border. No text, UI, words, logo, people or watermark.
-

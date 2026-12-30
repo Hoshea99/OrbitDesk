@@ -17,8 +17,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyTitle("OrbitDesk Desktop")]
 [assembly: AssemblyProduct("OrbitDesk")]
 [assembly: AssemblyDescription("OrbitDesk 桌面工具箱")]
-[assembly: AssemblyVersion("3.0.1.0")]
-[assembly: AssemblyFileVersion("3.0.1.0")]
+[assembly: AssemblyVersion("3.0.2.0")]
+[assembly: AssemblyFileVersion("3.0.2.0")]
 
 namespace OrbitDesk {
     static class App {

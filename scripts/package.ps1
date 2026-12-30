@@ -1,5 +1,5 @@
 ﻿[CmdletBinding()]
-param()
+param([string]$MakeNSIS)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $root = Split-Path -Parent $PSScriptRoot
@@ -26,13 +26,29 @@ $dist = Join-Path $run 'windows-x64'
 $exe = Join-Path $dist 'OrbitDesktop.exe'
 & (Join-Path $extract 'build.ps1') -OutFile $exe | Out-Host
 $version = [version](Get-Item -LiteralPath $exe).VersionInfo.FileVersion
-$binary = Join-Path $run "OrbitDesk-$($version.ToString(3))-$short-win-x64.zip"
+$name = "OrbitDesk-$($version.ToString(3))-win-x64"
+$binary = Join-Path $run "$name.zip"
 Copy-Item -LiteralPath "$extract\docs\使用说明.md" -Destination $dist
 New-Item -Path "$dist\notices" -ItemType Directory | Out-Null
 Get-ChildItem -LiteralPath "$extract\vendor" -Filter '*.txt' -File | Copy-Item -Destination "$dist\notices"
 $commit | Set-Content -LiteralPath "$dist\REVISION" -Encoding ascii
 Compress-Archive -Path "$dist\*" -DestinationPath $binary -CompressionLevel Optimal
-Get-FileHash -LiteralPath $source,$binary -Algorithm SHA256 |
+$assets = @($binary)
+if ($MakeNSIS) {
+    $compiler = (Get-Command $MakeNSIS -CommandType Application -ErrorAction Stop).Source
+    $setup = Join-Path $run "$name-Setup.exe"
+    $banner = Join-Path $run 'wizard.bmp'
+    & "$extract\scripts\make-wizard.ps1" -OutFile $banner
+    $sizeKB = [Math]::Ceiling((Get-ChildItem $dist -Recurse -File | Measure-Object Length -Sum).Sum / 1KB)
+    & $compiler /V2 /WX /INPUTCHARSET UTF8 "/DVERSION=$($version.ToString(3))" "/DSIZEKB=$sizeKB" `
+        "/DBANNER=$banner" "/DDIST=$dist" "/DOUTPUT=$setup" "$extract\scripts\installer.nsi"
+    if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $setup)) { throw 'Installer build failed.' }
+    $assets += $setup
+} else {
+    $assets += $source
+}
+# GitHub generates source archives separately. Only list uploaded assets in the release checksum file.
+Get-FileHash -LiteralPath $assets -Algorithm SHA256 |
     ForEach-Object { $_.Hash.ToLowerInvariant() + '  ' + [IO.Path]::GetFileName($_.Path) } |
     Set-Content -LiteralPath "$run\SHA256SUMS" -Encoding ascii
-Write-Host "Created two local archives and SHA256SUMS in $run"
+Write-Host "Created OrbitDesk $($version.ToString(3)) and SHA256SUMS in $run"

@@ -1,4 +1,4 @@
-# OrbitDesk Desktop 3.0.1
+# OrbitDesk Desktop 3.0.2
 
 Windows x64 desktop toolbox. See `使用说明.md` for user instructions.
 

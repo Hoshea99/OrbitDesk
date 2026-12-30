@@ -89,7 +89,7 @@ function settingsPage(){
  ${row('folder','数据目录',esc(context.folder),'<button class="btn" id="openFolder">打开文件夹</button>')}
  ${row('database','迁移工作记录','导出待办、备忘录和随手记为 JSON。导入时保留现有记录。','<button class="btn" id="import">导入</button><button class="btn" id="export">导出</button>')}
  </div><h3 class="block-title">关于</h3><div class="panel">
- ${row('orbit','OrbitDesk · 3.0.1','本地桌面工具箱 · Windows x64','<button class="btn" id="license">第三方许可</button><button class="btn" data-action="keys">快捷键</button>')}
+ ${row('orbit','OrbitDesk · 3.0.2','本地桌面工具箱 · Windows x64','<button class="btn" id="license">第三方许可</button><button class="btn" data-action="keys">快捷键</button>')}
  </div></div>`;
  $$('[data-switch]').forEach(b=>b.onclick=async()=>{
   const k=b.dataset.switch;b.disabled=true;

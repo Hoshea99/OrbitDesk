@@ -4,6 +4,16 @@ Windows x64 桌面工具箱。图标分组、日历、待办、便签、系统�
 
 [使用说明](docs/使用说明.md) · [模块与运行机制](docs/architecture.md) · [壁纸创作记录](docs/双屏壁纸-创作提示词.md)
 
+## 下载安装
+
+**[下载 Windows x64 安装包](https://github.com/Hoshea99/OrbitDesk/releases/download/v3.0.2/OrbitDesk-3.0.2-win-x64-Setup.exe)** · [免安装 ZIP](https://github.com/Hoshea99/OrbitDesk/releases/download/v3.0.2/OrbitDesk-3.0.2-win-x64.zip) · [最新版本与 SHA-256 校验文件](https://github.com/Hoshea99/OrbitDesk/releases/latest)
+
+适用于 Windows 10 / 11 x64，需 .NET Framework 4.8 和 Microsoft Edge WebView2 Runtime。安装包尚未进行代码签名，Windows 可能提示发布者未知。
+
+1. 双击安装包，完成后从开始菜单打开 OrbitDesk。使用免安装版时请先解压，双击 `OrbitDesktop.exe`，再点托盘图标打开管理器。
+2. 首次启动会收纳桌面快捷方式。隐藏分组或退出程序即可恢复原图标。**桌面按 Ctrl + A 可能同时选中组内文件，批量删除或移动前请检查选中范围。**
+3. 更新或卸载前，右键托盘图标选择「退出 OrbitDesk」。两个版本共用本机数据，卸载保留分组、壁纸和工作记录。
+
 ## 从源码构建
 
 在已安装 .NET Framework 4.8 和 Microsoft Edge WebView2 Runtime 的 Windows x64 电脑上，打开仓库根目录。推荐使用 PowerShell 7。项目随仓库提供 WebView2 开发依赖与许可，不需要联网安装 NuGet 或 npm 包。
@@ -50,6 +60,14 @@ git status --short --branch
 ```
 
 打包脚本从当前提交导出源码，在新目录重新构建，写入 `artifacts\releases`。每次输出源码 ZIP、Windows x64 程序 ZIP 和 SHA-256 校验文件。程序包包含使用说明、提交编号和依赖许可。脚本不推送仓库、不发布版本、不更新正在运行的应用。
+
+需要生成安装包时，使用 [NSIS](https://nsis.sourceforge.io/Download) 3.13 的 Unicode 编译器。将 `makensis.exe` 加入 PATH 或传入它的完整路径。
+
+```powershell
+.\scripts\package.ps1 -MakeNSIS makensis.exe
+```
+
+发布时上传同一目录的 `*-Setup.exe`、`*-win-x64.zip` 和 `SHA256SUMS`。此模式下校验文件只列出这两个二进制包，源码归档由 GitHub 根据标签生成。
 
 ## 数据边界
 
